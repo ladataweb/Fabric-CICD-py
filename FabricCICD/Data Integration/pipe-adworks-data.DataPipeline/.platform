@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "pipe-adworks-data"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "1f14437e-d590-83b7-4162-e896a57e9270"
+  }
+}

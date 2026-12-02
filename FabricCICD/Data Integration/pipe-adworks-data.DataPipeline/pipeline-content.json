@@ -1,0 +1,175 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "name": "Webrequest-github-adworks",
+        "type": "WebActivity",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "method": "GET",
+          "headers": {
+            "Accept": "application/vnd.github+json"
+          },
+          "relativeUrl": ""
+        },
+        "externalReferences": {
+          "connection": "68220763-e95b-4a1a-8e3f-cec46c8fe917"
+        }
+      },
+      {
+        "name": "ForEach-adworks-github",
+        "type": "ForEach",
+        "dependsOn": [
+          {
+            "activity": "Filter_CSV_Files",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "items": {
+            "value": "@activity('Filter_CSV_Files').output.value",
+            "type": "Expression"
+          },
+          "activities": [
+            {
+              "name": "Copy adworks csv data",
+              "type": "Copy",
+              "dependsOn": [],
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": false
+              },
+              "typeProperties": {
+                "source": {
+                  "type": "DelimitedTextSource",
+                  "storeSettings": {
+                    "type": "HttpReadSettings",
+                    "requestMethod": "GET"
+                  },
+                  "formatSettings": {
+                    "type": "DelimitedTextReadSettings"
+                  },
+                  "datasetSettings": {
+                    "annotations": [],
+                    "type": "DelimitedText",
+                    "typeProperties": {
+                      "location": {
+                        "type": "HttpServerLocation",
+                        "relativeUrl": {
+                          "value": "@concat(\n    'ibarrau/PowerBi-code/master/DatosPrueba/',\n    item().name\n)",
+                          "type": "Expression"
+                        }
+                      },
+                      "columnDelimiter": ",",
+                      "escapeChar": "\\",
+                      "firstRowAsHeader": true,
+                      "quoteChar": "\""
+                    },
+                    "schema": [],
+                    "externalReferences": {
+                      "connection": "fb7a804e-53a1-4a22-bfdb-337aa86851f4"
+                    }
+                  }
+                },
+                "sink": {
+                  "type": "LakehouseTableSink",
+                  "tableActionOption": "OverwriteSchema",
+                  "partitionOption": "None",
+                  "applyVOrder": false,
+                  "enableTimestampNtz": false,
+                  "datasetSettings": {
+                    "annotations": [],
+                    "connectionSettings": {
+                      "name": "a2f5868e_5914_4377_b9a4_49ff604cd8d9",
+                      "properties": {
+                        "annotations": [],
+                        "type": "Lakehouse",
+                        "typeProperties": {
+                          "workspaceId": "@pipeline().libraryVariables.VariablesCICD_workspaceenv",
+                          "artifactId": "@pipeline().libraryVariables.VariablesCICD_lkbronzeid",
+                          "rootFolder": "Tables"
+                        },
+                        "externalReferences": {
+                          "connection": "@pipeline().libraryVariables.VariablesCICD_lkbronzecon"
+                        }
+                      }
+                    },
+                    "type": "LakehouseTable",
+                    "schema": [],
+                    "typeProperties": {
+                      "schema": "adworks",
+                      "table": {
+                        "value": "@replace(item().name, '.csv', '')",
+                        "type": "Expression"
+                      }
+                    }
+                  }
+                },
+                "enableStaging": false,
+                "translator": {
+                  "type": "TabularTranslator",
+                  "typeConversion": true,
+                  "typeConversionSettings": {
+                    "allowDataTruncation": true,
+                    "treatBooleanAsNumber": false
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "Filter_CSV_Files",
+        "type": "Filter",
+        "dependsOn": [
+          {
+            "activity": "Webrequest-github-adworks",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "items": {
+            "value": "@json(activity('Webrequest-github-adworks').output.Response)",
+            "type": "Expression"
+          },
+          "condition": {
+            "value": "@and(     equals(item().type, 'file'),     endsWith(toLower(item().name), '.csv') )",
+            "type": "Expression"
+          }
+        }
+      }
+    ],
+    "libraryVariables": {
+      "VariablesCICD_lkbronzeid": {
+        "type": "String",
+        "variableName": "lk-bronze-id",
+        "libraryName": "VariablesCICD"
+      },
+      "VariablesCICD_workspaceenv": {
+        "type": "String",
+        "variableName": "workspace-env",
+        "libraryName": "VariablesCICD"
+      },
+      "VariablesCICD_lkbronzecon": {
+        "type": "String",
+        "variableName": "lk-bronze-con",
+        "libraryName": "VariablesCICD"
+      }
+    }
+  }
+}
