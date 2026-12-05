@@ -17,7 +17,7 @@
 
 #full_table_path = f"abfss://{workspace_id}@onelake.dfs.fabric.microsoft.com/{lakehouse_id}/Tables"
 
-# Source Lakehouse
+# Source Lakehouse 
 SOURCE_WORKSPACE_ID = notebookutils.variableLibrary.get("$(/**/VariablesCICD/workspace-env)")
 SOURCE_LAKEHOUSE_ID = notebookutils.variableLibrary.get("$(/**/VariablesCICD/lk-bronze-id)")
 
