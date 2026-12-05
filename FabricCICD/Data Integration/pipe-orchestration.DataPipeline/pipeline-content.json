@@ -1,0 +1,80 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "name": "Bronze To Silver",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "Invoke pipe-adworks",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookId": {
+            "value": "@pipeline().libraryVariables.VariablesCICD_nbkbronzetosilver",
+            "type": "Expression"
+          },
+          "workspaceId": {
+            "value": "@pipeline().libraryVariables.VariablesCICD_workspaceenv",
+            "type": "Expression"
+          }
+        }
+      },
+      {
+        "name": "Invoke pipe-adworks",
+        "type": "InvokePipeline",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "waitOnCompletion": true,
+          "operationType": "InvokeFabricPipeline",
+          "pipelineId": {
+            "value": "@pipeline().libraryVariables.VariablesCICD_pipeadworksdata",
+            "type": "Expression"
+          },
+          "workspaceId": {
+            "value": "@pipeline().libraryVariables.VariablesCICD_workspaceenv",
+            "type": "Expression"
+          },
+          "parameters": {}
+        },
+        "externalReferences": {
+          "connection": "a1edb86f-980e-4e49-a0e6-1297254da0fb"
+        }
+      }
+    ],
+    "libraryVariables": {
+      "VariablesCICD_nbkbronzetosilver": {
+        "type": "String",
+        "variableName": "nbk-bronze-to-silver",
+        "libraryName": "VariablesCICD"
+      },
+      "VariablesCICD_pipeadworksdata": {
+        "type": "String",
+        "variableName": "pipe-adworks-data",
+        "libraryName": "VariablesCICD"
+      },
+      "VariablesCICD_workspaceenv": {
+        "type": "String",
+        "variableName": "workspace-env",
+        "libraryName": "VariablesCICD"
+      }
+    }
+  }
+}
