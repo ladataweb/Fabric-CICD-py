@@ -70,4 +70,4 @@ jobs:
           : "${AZURE_CLIENT_ID:?Missing AZURE_CLIENT_ID}"
           : "${AZURE_CLIENT_SECRET:?Missing AZURE_CLIENT_SECRET}"
 
-          python ../../ldw-fabric-items-update.py
+          python ldw-fabric-items-update.py
