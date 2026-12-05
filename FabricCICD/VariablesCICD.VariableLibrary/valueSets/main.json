@@ -1,5 +1,26 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/variableLibrary/definition/valueSet/1.0.0/schema.json",
   "name": "main",
-  "variableOverrides": []
+  "variableOverrides": [
+    {
+      "name": "lk-bronze-id",
+      "value": "722647f1-d904-4db5-834e-3ad01bbc8b47"
+    },
+    {
+      "name": "dw-silver-id",
+      "value": "cb4d4e3a-2b7b-4c30-b427-c5fd0c4e07cd"
+    },
+    {
+      "name": "nbk-bronze-to-silver",
+      "value": "d6d59a24-ca27-4195-976f-1f86a731cddf"
+    },
+    {
+      "name": "pipe-adworks-data",
+      "value": "c34915d6-2771-4439-b4e5-60fd3ece29d2"
+    },
+    {
+      "name": "workspace-env",
+      "value": "0a5f605d-59f6-4d72-9698-793f72ac32e5"
+    }
+  ]
 }

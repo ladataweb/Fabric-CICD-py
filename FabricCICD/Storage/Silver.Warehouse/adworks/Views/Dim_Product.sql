@@ -5,4 +5,4 @@ FROM adworks.Product p
 LEFT JOIN adworks.ProductSubCategory psc on p.ProductSubcategoryKey = psc.ProductSubcategoryKey
 LEFT JOIN adworks.ProductCategory pc on psc.ProductCategoryKey = pc.ProductCategoryKey
 
-GO 
+GO
