@@ -1,0 +1,65 @@
+name: Deploy changed Fabric items
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'FabricCICD/**'
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: main
+
+    env:
+      # Customize these for the destination project.
+      WORKSPACE: FabricCICD
+      ENVIRONMENT: ""
+      PATH_MEDALLION: FabricCICD
+
+      # Compare against the state before the entire push.
+      GIT_COMPARE_REF: ${{ github.event.before }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate comparison commit
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if ! git cat-file -e "${GIT_COMPARE_REF}^{commit}"; then
+            echo "::error::Previous commit unavailable. Establish a reviewed deployment baseline before using incremental deployment."
+            exit 1
+          fi
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+
+      - name: Install dependencies
+        run: python -m pip install "fabric-cicd==1.4.0"
+
+      - name: Deploy changed Fabric items
+        shell: bash
+        env:
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+
+          : "${AZURE_TENANT_ID:?Missing AZURE_TENANT_ID}"
+          : "${AZURE_CLIENT_ID:?Missing AZURE_CLIENT_ID}"
+          : "${AZURE_CLIENT_SECRET:?Missing AZURE_CLIENT_SECRET}"
+
+          python ../../ldw-fabric-item-deploy.py
