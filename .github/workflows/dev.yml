@@ -53,7 +53,9 @@ jobs:
           python-version: '3.14'
 
       - name: Install dependencies
-        run: python -m pip install "fabric-cicd==1.4.0"
+        run: |
+          python -m pip install "fabric-cicd==1.4.0"
+          python -m pip install simplepbi
 
       - name: Deploy changed Fabric items
         shell: bash
@@ -68,4 +70,4 @@ jobs:
           : "${AZURE_CLIENT_ID:?Missing AZURE_CLIENT_ID}"
           : "${AZURE_CLIENT_SECRET:?Missing AZURE_CLIENT_SECRET}"
 
-          #python ../../ldw-fabric-item-deploy.py
+          python ../../ldw-fabric-items-update.py
