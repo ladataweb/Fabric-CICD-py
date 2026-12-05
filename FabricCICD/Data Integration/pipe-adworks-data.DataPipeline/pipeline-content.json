@@ -16,8 +16,7 @@
           "method": "GET",
           "headers": {
             "Accept": "application/vnd.github+json"
-          },
-          "relativeUrl": ""
+          }
         },
         "externalReferences": {
           "connection": "68220763-e95b-4a1a-8e3f-cec46c8fe917"
@@ -72,8 +71,8 @@
                           "type": "Expression"
                         }
                       },
-                      "columnDelimiter": ",",
-                      "escapeChar": "\\",
+                      "columnDelimiter": ";",
+                      "escapeChar": "\"",
                       "firstRowAsHeader": true,
                       "quoteChar": "\""
                     },
