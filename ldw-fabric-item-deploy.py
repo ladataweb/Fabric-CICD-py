@@ -14,7 +14,7 @@ from fabric_cicd import (
     publish_all_items,
 )
 
-t = token.Token(os.environ["AZURE_TENANT_ID"], os.environ["AZURE_CLIENT_ID"], None, None, os.environ["POWER_BI_SECRET"], use_service_principal=True)
+t = token.Token(os.environ["AZURE_TENANT_ID"], os.environ["AZURE_CLIENT_ID"], None, None, os.environ["AZURE_CLIENT_SECRET"], use_service_principal=True)
 dw =  warehouses.Warehouse(t.token)
 ws = core.Workspaces(t.token)
 long = core.LongRunningOperations(t.token)
