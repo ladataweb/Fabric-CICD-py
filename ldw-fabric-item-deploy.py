@@ -79,6 +79,8 @@ def main():
         {item.rsplit(".", 1)[1] for item in selected_items}
     )
 
+    print(f"Selected Fabric items for deploy: {selected_items}", flush=True)
+
     with ClientSecretCredential(
         tenant_id=os.environ["AZURE_TENANT_ID"],
         client_id=os.environ["AZURE_CLIENT_ID"],
@@ -98,17 +100,19 @@ def main():
         )
 
     # Check if there is any warehouse item to update without a loop
-    if "warehouse" in selected_types:
+    if "Warehouse" in selected_types:
         # Loop selected_items for .warehouse folder name
         for item in selected_items:
-            if item.endswith(".warehouse"):
+            if item.endswith(".Warehouse"):
+                item_name = item.rsplit(".", 1)[0]
                 # Get warehouse id
                 dw_list = dw.list_warehouses()
-                dw_id = [w["id"] for w in dw_list if w["name"] == item.rsplit(".", 1)[0]][0]
+                dw_id = [w["id"] for w in dw_list if w["name"] == item_name][0]
                 wp_list = ws.list_workspaces()
                 wp_id = [w["id"] for w in wp_list if w["name"] == workspace_name][0]
                 print(f"Updating warehouse definition for {item} with ID {dw_id} in workspace {workspace_name} (ID {wp_id})")
-                partes = dw.build_warehouse_parts(os.path.join(items_directory, item), "sqlproj")
+                warehouse_item = workspace.repository_items["Warehouse"][item_name]
+                partes = dw.build_warehouse_parts(str(warehouse_item.path), "sqlproj")
                 print(f"Warehouse parts built.")
                 res = dw.update_warehouse_definition(wp_id, dw_id, partes, "sqlproj")
                 if "x-ms-operation-id" in res.headers:
