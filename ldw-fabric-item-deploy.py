@@ -1,6 +1,10 @@
 import os
 import subprocess
+import json
 from pathlib import Path
+from simplepbi import token
+from simplepbi.fabric import core
+from simplepbi.fabric import warehouses
 
 from azure.identity import ClientSecretCredential
 from fabric_cicd import (
@@ -10,6 +14,10 @@ from fabric_cicd import (
     publish_all_items,
 )
 
+t = token.Token(os.environ["AZURE_TENANT_ID"], os.environ["AZURE_CLIENT_ID"], None, None, os.environ["POWER_BI_SECRET"], use_service_principal=True)
+dw =  warehouses.Warehouse(t.token)
+ws = core.Workspaces(t.token)
+long = core.LongRunningOperations(t.token)
 
 def main():
     items_directory = Path(os.environ["PATH_MEDALLION"]).resolve()
@@ -89,6 +97,32 @@ def main():
             items_to_include=selected_items,
         )
 
+    # Check if there is any warehouse item to update without a loop
+    if "warehouse" in selected_types:
+        # Loop selected_items for .warehouse folder name
+        for item in selected_items:
+            if item.endswith(".warehouse"):
+                # Get warehouse id
+                dw_list = dw.list_warehouses()
+                dw_id = [w["id"] for w in dw_list if w["name"] == item.rsplit(".", 1)[0]][0]
+                wp_list = ws.list_workspaces()
+                wp_id = [w["id"] for w in wp_list if w["name"] == workspace_name][0]
+                print(f"Updating warehouse definition for {item} with ID {dw_id} in workspace {workspace_name} (ID {wp_id})")
+                partes = dw.build_warehouse_parts(os.path.join(items_directory, item), "sqlproj")
+                print(f"Warehouse parts built.")
+                res = dw.update_warehouse_definition(wp_id, dw_id, partes, "sqlproj")
+                if "x-ms-operation-id" in res.headers:
+                    opid = res.headers["x-ms-operation-id"]
+                    status="Running"
+                    while status == "Running":
+                        try:                    
+                            ope = long.get_operation_state(opid)
+                            status = json.loads(ope)["status"]                    
+                        except Exception as e:
+                            print("Error while checking operation status: ", e)
+                            break
+                    model = long.get_operation_result(opid)
+                    print("Operation ", opid ," completed with status: ", status, "Result: ", model)
 
 if __name__ == "__main__":
     main()
