@@ -107,9 +107,9 @@ def main():
                 item_name = item.rsplit(".", 1)[0]
                 # Get warehouse id
                 wp_list = ws.list_workspaces()
-                wp_id = [w["id"] for w in wp_list if w["name"] == workspace_name][0]
+                wp_id = [w["id"] for w in wp_list if w["displayName"] == workspace_name][0]
                 dw_list = dw.list_warehouses(wp_id)
-                dw_id = [w["id"] for w in dw_list if w["name"] == item_name][0]
+                dw_id = [w["id"] for w in dw_list if w["displayName"] == item_name][0]
                 print(f"Updating warehouse definition for {item} with ID {dw_id} in workspace {workspace_name} (ID {wp_id})")
                 warehouse_item = workspace.repository_items["Warehouse"][item_name]
                 partes = dw.build_warehouse_parts(str(warehouse_item.path), "sqlproj")
