@@ -15,7 +15,8 @@
 # CONFIGURATION
 # ============================================================
 
-#full_table_path = f"abfss://{workspace_id}@onelake.dfs.fabric.microsoft.com/{lakehouse_id}/Tables"
+# full_table_path = f"abfss://{workspace_id}@onelake.dfs.fabric.microsoft.com/{lakehouse_id}/Tables"
+# Writing comment to test changes 1
 
 # Source Lakehouse 
 SOURCE_WORKSPACE_ID = notebookutils.variableLibrary.get("$(/**/VariablesCICD/workspace-env)")
