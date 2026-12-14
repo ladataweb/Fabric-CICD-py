@@ -1,0 +1,25 @@
+name: Simple Fabric Ops Deployment  
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'FabricCICD-simplefabricops/**'
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy with Simple Fabric Ops
+        uses: ladataweb/simple-fabric-ops@v0.0.1
+        with:
+          workspace: "EventSessions"
+          items-directory: FabricCICD-simplefabricops
+          environment-suffix: ""
+          tenant_id: ${{ secrets.AZURE_TENANT_ID }}
+          app_id: ${{ secrets.AZURE_CLIENT_ID }}
+          secret_key: ${{ secrets.AZURE_CLIENT_SECRET }}

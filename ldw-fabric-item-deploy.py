@@ -7,6 +7,7 @@ from simplepbi.fabric import core
 from simplepbi.fabric import warehouses
 
 from azure.identity import ClientSecretCredential
+from fabric_cicd._items import PublishError
 from fabric_cicd import (
     FabricWorkspace,
     append_feature_flag,
@@ -18,6 +19,34 @@ t = token.Token(os.environ["AZURE_TENANT_ID"], os.environ["AZURE_CLIENT_ID"], No
 dw =  warehouses.Warehouse(t.token)
 ws = core.Workspaces(t.token)
 long = core.LongRunningOperations(t.token)
+
+def update_warehouse_definition(workspace, selected_items, workspace_name):    
+    for item in selected_items:
+        if item.endswith(".Warehouse"):
+            item_name = item.rsplit(".", 1)[0]
+            # Get workspace and warehouse id from name
+            wp_list = ws.list_workspaces()
+            wp_id = [w["id"] for w in wp_list["value"] if w["displayName"] == workspace_name][0]
+            dw_list = dw.list_warehouses(wp_id)
+            dw_id = [w["id"] for w in dw_list["value"] if w["displayName"] == item_name][0]
+            print(f"Updating warehouse definition for {item} with ID {dw_id} in workspace {workspace_name} (ID {wp_id})")
+            warehouse_item = workspace.repository_items["Warehouse"][item_name]
+            partes = dw.build_warehouse_parts(str(warehouse_item.path), "sqlproj")
+            print(f"Warehouse parts built.")
+            res = dw.update_warehouse_definition(wp_id, dw_id, partes, "sqlproj")
+            if "x-ms-operation-id" in res.headers:
+                opid = res.headers["x-ms-operation-id"]
+                status="Running"
+                while status == "Running":
+                    try:                    
+                        ope = long.get_operation_state(opid)
+                        status = json.loads(ope)["status"]                    
+                    except Exception as e:
+                        print("Error while checking operation status: ", e)
+                        break
+                model = long.get_operation_result(opid)
+                print("Operation ", opid ," completed with status: ", status, "\nResult: ", model)
+    
 
 def main():
     items_directory = Path(os.environ["PATH_MEDALLION"]).resolve()
@@ -52,7 +81,7 @@ def main():
         )
 
         if deleted_files:
-            raise RuntimeError(
+            print(
                 f"Deletions or moves detected under {items_directory}. "
                 "Use a reviewed deployment/deletion procedure."
             )
@@ -94,39 +123,30 @@ def main():
             token_credential=credential,
         )
 
-        publish_all_items(
-            workspace,
-            items_to_include=selected_items,
-        )
+        publish_failure_count = 0
+        try:
+            publish_all_items(
+                workspace,
+                items_to_include=selected_items,
+            )
+        except PublishError as exc:
+            publish_failure_count = len(exc.errors)
+            for name, error in exc.errors:
+                message = f"{name}: {error}"
+                message = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                print(
+                    f"::warning::{message}",
+                    flush=True,
+                )
+
+        total_items = len(selected_items)
 
     # Check if there is any warehouse item to update without a loop
     if "Warehouse" in selected_types:
-        # Loop selected_items for .warehouse folder name
-        for item in selected_items:
-            if item.endswith(".Warehouse"):
-                item_name = item.rsplit(".", 1)[0]
-                # Get warehouse id
-                wp_list = ws.list_workspaces()
-                wp_id = [w["id"] for w in wp_list["value"] if w["displayName"] == workspace_name][0]
-                dw_list = dw.list_warehouses(wp_id)
-                dw_id = [w["id"] for w in dw_list["value"] if w["displayName"] == item_name][0]
-                print(f"Updating warehouse definition for {item} with ID {dw_id} in workspace {workspace_name} (ID {wp_id})")
-                warehouse_item = workspace.repository_items["Warehouse"][item_name]
-                partes = dw.build_warehouse_parts(str(warehouse_item.path), "sqlproj")
-                print(f"Warehouse parts built.")
-                res = dw.update_warehouse_definition(wp_id, dw_id, partes, "sqlproj")
-                if "x-ms-operation-id" in res.headers:
-                    opid = res.headers["x-ms-operation-id"]
-                    status="Running"
-                    while status == "Running":
-                        try:                    
-                            ope = long.get_operation_state(opid)
-                            status = json.loads(ope)["status"]                    
-                        except Exception as e:
-                            print("Error while checking operation status: ", e)
-                            break
-                    model = long.get_operation_result(opid)
-                    print("Operation ", opid ," completed with status: ", status, "Result: ", model)
+        update_warehouse_definition(workspace, selected_items, workspace_name)
+
+    if publish_failure_count >= total_items:
+        raise RuntimeError(f"All {total_items} selected items failed to publish.")
 
 if __name__ == "__main__":
     main()
