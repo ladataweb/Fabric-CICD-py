@@ -1,0 +1,41 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/variableLibrary/definition/variables/1.0.0/schema.json",
+  "variables": [
+    {
+      "name": "lk-bronze-id",
+      "note": "",
+      "type": "String",
+      "value": "13e9000c-8d70-4d6a-b5a0-46ac99ddc524"
+    },
+    {
+      "name": "dw-silver-id",
+      "note": "",
+      "type": "String",
+      "value": "2e148322-72a1-4015-a41e-9611142a4c85"
+    },
+    {
+      "name": "nbk-bronze-to-silver",
+      "note": "",
+      "type": "String",
+      "value": "193147cf-c660-4d73-ad16-442bc85243a7"
+    },
+    {
+      "name": "pipe-adworks-data",
+      "note": "",
+      "type": "String",
+      "value": "a57e9270-e896-4162-83b7-d5901f14437e"
+    },
+    {
+      "name": "workspace-env",
+      "note": "",
+      "type": "String",
+      "value": "a1e96800-d1f9-4617-8829-2c5c2ea9d342"
+    },
+    {
+      "name": "lk-bronze-con",
+      "note": "",
+      "type": "String",
+      "value": "46137b03-6042-4c5a-bb35-5bba508dfb15"
+    }
+  ]
+}
