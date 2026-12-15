@@ -16,7 +16,7 @@
 # ============================================================
 
 # full_table_path = f"abfss://{workspace_id}@onelake.dfs.fabric.microsoft.com/{lakehouse_id}/Tables"
-# Writing comment to test changes 1
+# Writing comment to test changes live event !!! it's now!!!
 
 # Source Lakehouse 
 SOURCE_WORKSPACE_ID = notebookutils.variableLibrary.get("$(/**/VariablesCICD/workspace-env)")
